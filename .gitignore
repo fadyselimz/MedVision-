@@ -1,2 +1,3 @@
-datasets/
-balanced_dataset/
+part_b_images/data/datasets/
+part_b_images/data/balanced_dataset/
+part_b_images/models
