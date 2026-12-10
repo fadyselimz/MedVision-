@@ -1,3 +1,11 @@
+# Data: images and cached arrays are too big for Git
 part_b_images/data/datasets/
 part_b_images/data/balanced_dataset/
-part_b_images/models
+part_b_images/data/processed_cache/
+
+# Trained models (regenerate by running the notebooks)
+part_b_images/models/*.joblib
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
