@@ -30,17 +30,23 @@ TXT_DIR = BASE_DIR / "part_c_text"
 NUM_DATA = NUM_DIR / "insurance.csv"
 TEXT_DATA = TXT_DIR / "data" / "medical_text_cleaned.csv"
 NUM_MODELS = {
-    "Ensemble (Linear 70% + KNN 30%)": NUM_DIR / "models" / "insurance_model.joblib",
+    "Ensemble Model": NUM_DIR / "models" / "insurance_model.joblib",
     "Linear Regression": NUM_DIR / "models" / "linear_regression_model.joblib",
     "KNN Regression": NUM_DIR / "models" / "knn_model.joblib",
 }
 NUM_PREPROCESSOR = NUM_DIR / "models" / "insurance_preprocessor.joblib"
-IMG_MODEL = IMG_DIR / "models" / "ensemble.joblib"
+IMG_MODELS = {
+    "Ensemble Model": IMG_DIR / "models" / "ensemble.joblib",
+    "Logistic Regression": IMG_DIR / "models" / "logistic_regression.joblib",
+    "KNN Classification": IMG_DIR / "models" / "knn.joblib",
+    "K-Means Clustering": IMG_DIR / "models" / "kmeans.joblib",
+}
 TEXT_VECTORIZER = TXT_DIR / "models" / "tfidf_vectorizer.joblib"
 TEXT_MODELS = {
     "Linear SVM": TXT_DIR / "models" / "text_linear_svm.joblib",
     "Logistic Regression": TXT_DIR / "models" / "text_logreg.joblib",
     "Soft Voting Ensemble": TXT_DIR / "models" / "text_ensemble.joblib",
+    "Logistic Regression from Scratch (Bonus)": TXT_DIR / "models" / "text_logreg_scratch.joblib",
 }
 
 
@@ -65,7 +71,7 @@ st.markdown(
             --paper:#F8F8FC; --ink:#1D2345; --muted:#68708E;
             --glass:rgba(255,255,255,.58); --glass-line:rgba(255,255,255,.75);
             --shadow:0 18px 40px -20px rgba(52,90,171,.45); }
-    html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
+    html, body, [class*="css"] { font-family:'DM Sans','Segoe UI',Arial,sans-serif; }
 
     /* ---------- page background: soft lavender → blue with a pink glow ---------- */
     .stApp { color:var(--ink); background-attachment:fixed;
@@ -83,7 +89,7 @@ st.markdown(
     section[data-testid="stSidebar"] > div { padding-top:1.4rem; }
     [data-testid="stSidebar"] [role="radiogroup"] { gap:.3rem; }
     [data-testid="stSidebar"] [role="radiogroup"] label { width:100%;border-radius:12px;padding:.7rem 1rem;
-      font-weight:600;color:#4A5278;transition:background .15s; }
+      font-weight:700;color:#4A5278;transition:background .15s; }
     [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child { display:none; }
     [data-testid="stSidebar"] [role="radiogroup"] label p { font-size:15px;letter-spacing:.1px; }
     [data-testid="stSidebar"] [role="radiogroup"] label:hover { background:rgba(255,255,255,.55); }
@@ -93,7 +99,7 @@ st.markdown(
     .brand-mark { width:48px;height:48px;border-radius:16px;background:linear-gradient(140deg,#8064E8,#6346C9);
       color:white;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:700;
       box-shadow:0 8px 18px #7251D544;margin:0 auto 10px; }
-    .brand-name { text-align:center;font-weight:800;letter-spacing:.4px;color:#29305B;font-size:17px; }
+    .brand-name { text-align:center;font-weight:900;letter-spacing:.4px;color:#29305B;font-size:17px; }
     .brand-sub { text-align:center;color:#7A7FA3;font-size:10px;letter-spacing:1.5px;margin-bottom:22px; }
     .lung-card { margin-top:30px;border-radius:22px;padding:26px 20px 22px;display:flex;justify-content:center;
       background:linear-gradient(150deg,#5579D6 0%,#7251D5 100%);box-shadow:0 16px 30px -18px rgba(69,60,170,.7); }
@@ -104,14 +110,14 @@ st.markdown(
     .hero-chip { display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:999px;
       padding:6px 15px;font-size:12.5px;font-weight:700;box-shadow:0 8px 18px -10px rgba(52,90,171,.5); }
     .hero-chip i { width:7px;height:7px;border-radius:50%;background:#26AE68;display:inline-block; }
-    .hero-title { font-family:'Libre Baskerville',serif;font-size:clamp(28px,3.3vw,44px);line-height:1.14;
+    .hero-title { font-family:'Libre Baskerville',Georgia,serif;font-size:clamp(28px,3.3vw,44px);line-height:1.14;
       color:#1D2345;font-weight:700;letter-spacing:-.5px;margin:16px 0 0; }
-    .hero-title span { display:block;font-weight:400;font-style:italic;color:#4A5BB0; }
+    .hero-title span { display:block;font-weight:700;font-style:italic;color:#4A5BB0; }
     .hero-blurb { max-width:46ch;color:#4A5278;font-size:15px;line-height:1.65;margin:14px 0 0; }
     .stat-row { display:grid;grid-template-columns:repeat(3,1fr);gap:12px; }
     .stat { background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--glass-line);
       border-radius:22px;padding:16px 16px 14px;box-shadow:var(--shadow); }
-    .stat b { display:block;font-size:22px;font-weight:800;color:var(--ink);line-height:1.2; }
+    .stat b { display:block;font-size:22px;font-weight:900;color:var(--ink);line-height:1.2; }
     .stat small { display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.35; }
 
     /* ---------- main panels (st.container(key=...)) ---------- */
@@ -122,12 +128,12 @@ st.markdown(
       min-height:470px;color:var(--ink);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.85); }
     .panel-heading { display:flex;align-items:center;gap:13px;margin-bottom:6px; }
     .panel-icon { font-size:32px;line-height:1; }
-    .panel-title { font-size:21px;font-weight:800;color:white;line-height:1.2; }
+    .panel-title { font-size:21px;font-weight:900;color:white;line-height:1.2; }
     .panel-subtitle { font-size:14px;color:#F0F3FF;margin:2px 0 14px 45px; }
-    .report-title { font-family:'Libre Baskerville',serif;font-size:21px;font-weight:700;color:var(--ink);
+    .report-title { font-family:'Libre Baskerville',Georgia,serif;font-size:21px;font-weight:700;color:var(--ink);
       display:flex;align-items:center;gap:11px;margin-bottom:6px; }
     .report-rule { border:0;border-top:1px solid #D9DCEF;margin:14px 0; }
-    .report-row { display:grid;grid-template-columns:95px 1fr;gap:8px;margin:7px 0;font-family:'Libre Baskerville',serif;
+    .report-row { display:grid;grid-template-columns:95px 1fr;gap:8px;margin:7px 0;font-family:'Libre Baskerville',Georgia,serif;
       font-size:15px;color:var(--ink); }
     .report-key { font-weight:700; }
     .report-value { overflow-wrap:anywhere; }
@@ -135,12 +141,12 @@ st.markdown(
     .result-label { font-size:13px;color:#242B51; }
     .result-value { font-size:29px;color:#1E2448;font-weight:700;line-height:1.25; }
     .stamp { display:inline-block;border:2px solid #C4473C;color:#C4473C;border-radius:7px;
-      font-weight:800;font-size:18px;letter-spacing:1px;padding:5px 12px;transform:rotate(-10deg); }
+      font-weight:900;font-size:18px;letter-spacing:1px;padding:5px 12px;transform:rotate(-10deg); }
     .stamp-round { width:96px;height:96px;border:2px solid #C4473C;color:#C4473C;border-radius:50%;
-      display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;letter-spacing:.6px;
+      display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:.6px;
       transform:rotate(-12deg);margin-top:-6px; }
     .query-pill { background:#E9EAF8;color:#242B51;border-radius:14px;padding:9px 14px;display:inline-block;
-      font-family:'Libre Baskerville',serif;max-width:100%;overflow-wrap:anywhere;line-height:1.6; }
+      font-family:'Libre Baskerville',Georgia,serif;max-width:100%;overflow-wrap:anywhere;line-height:1.6; }
     .small-muted { color:#777F9F;font-size:12px; }
     .success-dot { width:34px;height:34px;border-radius:50%;background:#27B36A;color:white;display:flex;
       align-items:center;justify-content:center;font-size:20px;font-weight:700;flex:none; }
@@ -170,7 +176,7 @@ st.markdown(
 
     /* ---------- widgets inside the blue panel ---------- */
     div[class*="st-key-blue_"] [data-testid="stWidgetLabel"] p,
-    div[class*="st-key-blue_"] label p { color:#fff!important;font-weight:600;font-size:13.5px; }
+    div[class*="st-key-blue_"] label p { color:#fff!important;font-weight:700;font-size:13.5px; }
     div[class*="st-key-blue_"] div[data-baseweb="input"],
     div[class*="st-key-blue_"] div[data-baseweb="base-input"],
     div[class*="st-key-blue_"] div[data-baseweb="select"] > div,
@@ -191,7 +197,7 @@ st.markdown(
     .stButton > button:hover, .stFormSubmitButton > button:hover { color:white;border:0;background:#6245C6; }
     .stButton > button *, .stFormSubmitButton > button * { color:inherit; }
     div[class*="st-key-chips"] .stButton > button { background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.55);
-      box-shadow:none;height:auto;min-height:0;padding:.4rem .6rem;font-size:12.5px;font-weight:600; }
+      box-shadow:none;height:auto;min-height:0;padding:.4rem .6rem;font-size:12.5px;font-weight:700; }
     div[class*="st-key-chips"] .stButton > button:hover { background:rgba(255,255,255,.34); }
 
     @media(max-width:1000px) {
@@ -199,6 +205,37 @@ st.markdown(
       .insights { grid-template-columns:1fr; }
       div[class*="st-key-blue_"], div[class*="st-key-paper_"] { min-height:auto; }
     }
+
+    /* Stronger typography across all three pages; no external font download. */
+    .stApp, .stApp p, .stApp li,
+    .stApp [data-testid="stMarkdownContainer"],
+    .stApp [data-testid="stCaptionContainer"] { font-weight:600; }
+    .hero-title, .report-title, .panel-title, .brand-name,
+    .result-value, .stat b { font-weight:900; }
+    .hero-title span { font-weight:700; }
+    .hero-blurb, .panel-subtitle, .stat small, .brand-sub,
+    .report-row, .report-value, .query-pill, .empty-text,
+    .insight-text, .small-muted, .result-card { font-weight:600; }
+    .hero-chip, .report-key, .result-label, .empty-title,
+    .insight-title { font-weight:800; }
+    .stApp [data-testid="stMarkdownContainer"] strong,
+    .stApp [data-testid="stMarkdownContainer"] b { font-weight:800; }
+    section[data-testid="stSidebar"] [role="radiogroup"] label p { font-weight:700; }
+    section[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p { font-weight:800; }
+    div[class*="st-key-blue_"] [data-testid="stWidgetLabel"] p,
+    div[class*="st-key-blue_"] label p { font-weight:700; }
+    .stApp input, .stApp textarea,
+    .stApp [data-baseweb="select"] [role="combobox"],
+    .stApp [data-baseweb="select"] [data-testid="stMarkdownContainer"] { font-weight:600; }
+    .stApp [data-baseweb="select"] > div { font-weight:700; }
+    .stButton > button, .stFormSubmitButton > button,
+    .stButton > button p, .stFormSubmitButton > button p,
+    [data-testid="stFileUploaderDropzone"] button,
+    [data-testid="stFileUploaderDropzone"] button p { font-weight:800; }
+    div[class*="st-key-chips"] .stButton > button,
+    div[class*="st-key-chips"] .stButton > button p { font-weight:700; }
+    .stApp [data-testid="stExpander"] summary p { font-weight:700; }
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -276,26 +313,41 @@ def prepare_text_features(query):
 
 
 def predict_text_features(features, name):
-    model = fitted(TEXT_MODELS[name])
-    if features.shape[1] != getattr(model, "n_features_in_", None):
-        raise ValueError("TF-IDF and classifier feature counts do not match. Use artifacts from the same training run.")
-    classes = np.asarray(model.classes_)
-    prediction = model.predict(features)[0]
-    idx = list(classes).index(prediction)
-    if hasattr(model, "predict_proba"):
-        values = np.asarray(model.predict_proba(features)[0], dtype=float)
+    if name == "Logistic Regression from Scratch (Bonus)":
+        # The bonus notebook saves parameters, not a scikit-learn estimator.
+        artifact = load_artifact(TEXT_MODELS[name])
+        weights = np.asarray(artifact["weights"], dtype=float)
+        bias = np.asarray(artifact["bias"], dtype=float)
+        classes = np.asarray(artifact["classes"])
+        if weights.shape != (features.shape[1], len(classes)) or bias.shape != (len(classes),):
+            raise ValueError("Scratch model and TF-IDF dimensions do not match.")
+        scores = np.asarray(features @ weights + bias, dtype=float)[0]
+        exp_scores = np.exp(scores - np.max(scores))
+        values = exp_scores / exp_scores.sum()
+        idx = int(np.argmax(values))
+        prediction = classes[idx]
         kind = "probability"
-    elif hasattr(model, "decision_function"):
-        values = np.asarray(model.decision_function(features), dtype=float)
-        # Binary LinearSVC returns a single signed margin; multiclass returns one per class.
-        if values.size == 1 and len(classes) == 2:
-            margin = float(values.ravel()[0])
-            values = np.array([-margin, margin])
-        else:
-            values = values.reshape(-1)
-        kind = "decision_score"
     else:
-        raise ValueError("The classifier does not expose class probabilities or decision scores.")
+        model = fitted(TEXT_MODELS[name])
+        if features.shape[1] != getattr(model, "n_features_in_", None):
+            raise ValueError("TF-IDF and classifier feature counts do not match. Use artifacts from the same training run.")
+        classes = np.asarray(model.classes_)
+        prediction = model.predict(features)[0]
+        idx = list(classes).index(prediction)
+        if hasattr(model, "predict_proba"):
+            values = np.asarray(model.predict_proba(features)[0], dtype=float)
+            kind = "probability"
+        elif hasattr(model, "decision_function"):
+            values = np.asarray(model.decision_function(features), dtype=float)
+            # Binary LinearSVC returns a single signed margin; multiclass returns one per class.
+            if values.size == 1 and len(classes) == 2:
+                margin = float(values.ravel()[0])
+                values = np.array([-margin, margin])
+            else:
+                values = values.reshape(-1)
+            kind = "decision_score"
+        else:
+            raise ValueError("The classifier does not expose class probabilities or decision scores.")
     if values.shape != classes.shape or not np.isfinite(values).all():
         raise ValueError("Invalid classifier scores or class mapping.")
     order = np.argsort(-values, kind="stable")
@@ -326,33 +378,67 @@ def compare_text_models(features, selected_name, selected_result):
     return results, errors
 
 
-def predict_image(uploaded_file, artifact):
-    if not isinstance(artifact, dict):
-        raise ValueError("Expected the final ensemble.joblib bundle from 05Ensemble.ipynb.")
-    model = artifact["model"]
-    check_is_fitted(model)
-    img_size = tuple(artifact["img_size"])
-    image_norm = bool(artifact["image_norm"])
-    img = Image.open(uploaded_file).convert("L").resize(img_size)
-    arr = np.asarray(img, dtype=np.float32) / 255.0
-    features = arr.reshape(1, -1)
-    if image_norm:
-        features = (features - features.mean(axis=1, keepdims=True)) / (features.std(axis=1, keepdims=True) + 1e-6)
-    if features.shape[1] != getattr(model, "n_features_in_", None):
-        raise ValueError("The saved image model does not accept raw flattened pixels. Export the complete final pipeline, including PCA.")
-    prediction = model.predict(features)[0]
+def decode_image_label(prediction, artifact):
     encoder = artifact.get("label_encoder")
     if encoder is not None:
-        label = str(encoder.inverse_transform([int(prediction)])[0])
-    elif isinstance(prediction, (int, np.integer)):
-        label = str(artifact["classes"][int(prediction)])
-    else:
-        label = str(prediction)
+        return str(encoder.inverse_transform([int(prediction)])[0])
+    if isinstance(prediction, (int, np.integer)):
+        classes = artifact["classes"]
+        if not 0 <= int(prediction) < len(classes):
+            raise ValueError("Image class index is outside the saved class mapping.")
+        return str(classes[int(prediction)])
+    return str(prediction)
+
+
+def predict_image(uploaded_file, artifact, name):
+    if not isinstance(artifact, dict):
+        raise ValueError("Expected the saved image-model bundle from the corresponding notebook.")
+    # Logistic Regression uses raw pixels; KNN, K-Means and Ensemble save their
+    # selected normalization flag. Never fit preprocessing during inference.
+    img_size = tuple(artifact["img_size"])
+    image_norm = False if name == "Logistic Regression" else bool(artifact["image_norm"])
+    with Image.open(uploaded_file) as source:
+        img = source.convert("L").resize(img_size)
+    features = (np.asarray(img, dtype=np.float32) / 255.0).reshape(1, -1)
+    if image_norm:
+        features = (features - features.mean(axis=1, keepdims=True)) / (features.std(axis=1, keepdims=True) + 1e-6)
+
+    if name == "K-Means Clustering":
+        # 04Kmeans.ipynb: raw/normalized pixels -> fitted PCA -> optional L2
+        # -> fitted K-Means -> cluster-to-class mapping learned on training labels.
+        from sklearn.preprocessing import normalize
+        pca = artifact["pca"]
+        model = artifact["kmeans"]
+        check_is_fitted(pca)
+        check_is_fitted(model)
+        if features.shape[1] != pca.n_features_in_:
+            raise ValueError("Image feature count does not match the saved K-Means PCA.")
+        projected = pca.transform(features)
+        if artifact["l2_normalize"]:
+            projected = normalize(projected, norm="l2")
+        cluster = int(model.predict(projected)[0])
+        prediction = artifact["cluster_to_label"][cluster]
+        return img, decode_image_label(prediction, artifact), None, cluster
+
+    # KNN and Ensemble artifacts contain the complete fitted pipelines.
+    # Logistic Regression directly accepts the flattened raw pixels.
+    model = artifact["model"]
+    check_is_fitted(model)
+    if features.shape[1] != getattr(model, "n_features_in_", None):
+        raise ValueError("The saved image model does not accept these flattened pixels. Check the artifact and preprocessing.")
+    prediction = model.predict(features)[0]
+    label = decode_image_label(prediction, artifact)
     confidence = None
     if hasattr(model, "predict_proba"):
         idx = list(model.classes_).index(prediction)
         confidence = float(model.predict_proba(features)[0, idx])
-    return img, label, confidence
+        if not np.isfinite(confidence) or not 0 <= confidence <= 1:
+            raise ValueError("Image model returned an invalid probability.")
+    return img, label, confidence, None
+
+
+def clear_result(key):
+    st.session_state.pop(key, None)
 
 
 def model_status(paths):
@@ -521,7 +607,7 @@ def render_numerical():
          (f"${stats['avg']:,.0f}", "Average yearly charge"),
          (f"{stats['ratio']:.1f}×" if stats["ratio"] else "—", "Smoker vs non-smoker")]
         if stats else
-        [("6", "Details needed"), ("Ensemble", "Prediction model"), ("Instant", "Result")]
+        [("6", "Details needed"), (str(len(NUM_MODELS)), "Regression models"), ("Instant", "Result")]
     )
     render_hero(
         "Insurance estimator",
@@ -536,7 +622,8 @@ def render_numerical():
         with st.container(key="blue_insurance"):
             st.markdown('<div class="panel-heading"><span class="panel-icon">♡</span><div class="panel-title">Medical Insurance</div></div>', unsafe_allow_html=True)
             st.markdown('<div class="panel-subtitle">Predict Your Insurance Charges</div>', unsafe_allow_html=True)
-            name = st.selectbox("Saved regression model", list(NUM_MODELS), key="num_choice")
+            name = st.selectbox("Saved regression model", list(NUM_MODELS), key="num_choice",
+                                on_change=clear_result, args=("insurance_result",))
             ready = model_status([NUM_MODELS[name], NUM_PREPROCESSOR])
             with st.form("insurance_prediction_form"):
                 a, b = st.columns(2)
@@ -591,13 +678,12 @@ def render_numerical():
 
 
 def render_images():
-    model_path = IMG_MODEL
     render_hero(
         "Medical imaging",
         "Upload a scan,",
         "get a classification in seconds.",
         "The image is converted to grayscale and resized to match the format the model was trained on.",
-        [("Saved" if model_path.is_file() else "Missing", "Image model status"),
+        [(f"{sum(path.is_file() for path in IMG_MODELS.values())}/{len(IMG_MODELS)}", "Saved image model files"),
          ("PNG · JPG", "Accepted formats"),
          ("Grayscale", "Processing applied")],
     )
@@ -609,12 +695,18 @@ def render_images():
             st.markdown('<div class="panel-subtitle">Upload Your Medical Image</div>', unsafe_allow_html=True)
             uploaded = st.file_uploader("Choose a medical image", type=["png", "jpg", "jpeg"], label_visibility="collapsed", key="medical_image_upload")
             st.markdown('<div class="small-muted" style="color:#F0F3FF;text-align:center">Supported formats: PNG, JPG, JPEG</div>', unsafe_allow_html=True)
+            name = st.selectbox("Saved image model", list(IMG_MODELS), key="image_choice",
+                                on_change=clear_result, args=("image_result",))
+            model_path = IMG_MODELS[name]
             ready = model_status([model_path])
-            st.caption("Final model: Stacking ensemble + PCA")
+            if name == "K-Means Clustering":
+                st.caption("Unsupervised clustering with a saved cluster-to-class mapping; no class probability.")
+            else:
+                st.caption("Uses the selected model's saved training preprocessing.")
             run = st.button("Analyze Image", use_container_width=True, disabled=not (uploaded and ready))
             image_id = hashlib.sha256(uploaded.getvalue()).hexdigest() if uploaded else None
             old_result = st.session_state.get("image_result")
-            if not old_result or old_result.get("image_id") != image_id:
+            if not old_result or old_result.get("image_id") != image_id or old_result.get("selection") != name:
                 st.session_state.pop("image_result", None)
 
     with right:
@@ -635,23 +727,28 @@ def render_images():
                     try:
                         with st.spinner("Running saved image model..."):
                             artifact = load_artifact(model_path)
-                            _, label, confidence = predict_image(BytesIO(uploaded.getvalue()), artifact)
+                            _, label, confidence, cluster = predict_image(BytesIO(uploaded.getvalue()), artifact, name)
                         st.session_state["image_result"] = {
                             "label": label, "confidence": confidence, "image_id": image_id,
-                            "model": artifact.get("model_name", "Final ensemble"),
+                            "model": str(artifact.get("model_name", name)), "selection": name,
+                            "cluster": cluster,
                         }
                     except Exception as exc:
                         st.error(f"Image model could not process this file: {exc}")
                 image_result = st.session_state.get("image_result")
-                if image_result and ready:
+                if image_result and ready and image_result.get("selection") == name:
                     st.markdown('<hr class="report-rule">', unsafe_allow_html=True)
                     st.caption("Model: " + image_result["model"])
                     conf = image_result["confidence"]
                     st.markdown('<div class="result-card"><div class="success-dot">✓</div><div style="flex:1"><div style="font-size:13px">Classification:</div>'
-                                f'<div style="font-size:22px;color:#23975C;font-weight:700">{esc(image_result["label"])}</div>'
+                                f'<div style="font-size:22px;color:#23975C;font-weight:900">{esc(image_result["label"])}</div>'
                                 + (f'<div class="small-muted">Model probability: {conf:.1%}</div>'
                                    f'<div class="meter"><i style="width:{conf * 100:.0f}%"></i></div>' if conf is not None else '')
                                 + '</div></div>', unsafe_allow_html=True)
+                    if image_result.get("cluster") is not None:
+                        st.caption(f'Assigned cluster: {image_result["cluster"]} · mapped class label (not a probability).')
+                    elif conf is not None:
+                        st.caption("Model probability, not clinical certainty.")
             else:
                 render_empty("▣", "Your image and result will appear here", "Upload a chest X-ray on the left, then run the analysis.")
 
@@ -770,12 +867,13 @@ def render_text():
         with st.container(key="blue_text"):
             st.markdown('<div class="panel-heading"><span class="panel-icon">☏</span><div class="panel-title">Ask Our Medical AI</div></div>', unsafe_allow_html=True)
             st.markdown('<div class="panel-subtitle">Enter an English clinical note (not a medical chatbot)</div>', unsafe_allow_html=True)
-            st.markdown('<div style="color:#F0F3FF;font-size:13px;font-weight:600;margin:8px 0 6px">Try a synthetic clinical note</div>', unsafe_allow_html=True)
+            st.markdown('<div style="color:#F0F3FF;font-size:13px;font-weight:800;margin:8px 0 6px">Try a synthetic clinical note</div>', unsafe_allow_html=True)
             with st.container(key="chips"):
                 cols = st.columns(len(EXAMPLE_NOTES))
                 for col, (label, note) in zip(cols, EXAMPLE_NOTES.items()):
                     col.button(label, key=f"example_{label}", on_click=set_example, args=(note,), use_container_width=True)
-            name = st.selectbox("Saved text classifier", list(TEXT_MODELS), key="text_choice")
+            name = st.selectbox("Saved text classifier", list(TEXT_MODELS), key="text_choice",
+                                on_change=clear_result, args=("text_result",))
             ready = model_status([TEXT_VECTORIZER, TEXT_MODELS[name]])
             with st.form("medical_text_form"):
                 query = st.text_area("Medical text", key="text_query", placeholder="Enter a clinical note or medical transcription...", height=210, label_visibility="collapsed")
@@ -804,11 +902,11 @@ def render_text():
             render_report_header("Medical Analysis Report", "ANALYZED" if valid_response else None)
             if valid_response:
                 st.caption("Model: " + response["model"])
-                st.markdown('<div style="font-family:Libre Baskerville,serif;font-weight:700;margin:8px 0">Your Query:</div>', unsafe_allow_html=True)
+                st.markdown('<div style="font-family:Libre Baskerville,Georgia,serif;font-weight:800;margin:8px 0">Your Query:</div>', unsafe_allow_html=True)
                 st.markdown(f'<div class="query-pill">{esc(response["query"])}</div>', unsafe_allow_html=True)
                 st.markdown('<hr class="report-rule">', unsafe_allow_html=True)
-                st.markdown('<div style="font-family:Libre Baskerville,serif;font-weight:700;margin:8px 0">Model Result:</div>', unsafe_allow_html=True)
-                st.markdown(f'<div style="font-family:Libre Baskerville,serif;font-size:18px;line-height:1.65">Predicted medical specialty: <b>{esc(response["label"])}</b></div>', unsafe_allow_html=True)
+                st.markdown('<div style="font-family:Libre Baskerville,Georgia,serif;font-weight:800;margin:8px 0">Model Result:</div>', unsafe_allow_html=True)
+                st.markdown(f'<div style="font-family:Libre Baskerville,Georgia,serif;font-weight:600;font-size:18px;line-height:1.65">Predicted medical specialty: <b>{esc(response["label"])}</b></div>', unsafe_allow_html=True)
                 render_text_ranking(response)
                 render_text_comparison(response)
             else:
