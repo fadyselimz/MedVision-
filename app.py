@@ -30,13 +30,13 @@ TXT_DIR = BASE_DIR / "part_c_text"
 NUM_DATA = NUM_DIR / "insurance.csv"
 TEXT_DATA = TXT_DIR / "data" / "medical_text_cleaned.csv"
 NUM_MODELS = {
-    "Ensemble Model": NUM_DIR / "models" / "insurance_model.joblib",
+    "Ensemble ": NUM_DIR / "models" / "insurance_model.joblib",
     "Linear Regression": NUM_DIR / "models" / "linear_regression_model.joblib",
     "KNN Regression": NUM_DIR / "models" / "knn_model.joblib",
 }
 NUM_PREPROCESSOR = NUM_DIR / "models" / "insurance_preprocessor.joblib"
 IMG_MODELS = {
-    "Ensemble Model": IMG_DIR / "models" / "ensemble.joblib",
+    " Ensemble ": IMG_DIR / "models" / "ensemble.joblib",
     "Logistic Regression": IMG_DIR / "models" / "logistic_regression.joblib",
     "KNN Classification": IMG_DIR / "models" / "knn.joblib",
     "K-Means Clustering": IMG_DIR / "models" / "kmeans.joblib",
@@ -45,7 +45,7 @@ TEXT_VECTORIZER = TXT_DIR / "models" / "tfidf_vectorizer.joblib"
 TEXT_MODELS = {
     "Linear SVM": TXT_DIR / "models" / "text_linear_svm.joblib",
     "Logistic Regression": TXT_DIR / "models" / "text_logreg.joblib",
-    "Soft Voting Ensemble": TXT_DIR / "models" / "text_ensemble.joblib",
+    "Ensemble": TXT_DIR / "models" / "text_ensemble.joblib",
     "Logistic Regression from Scratch (Bonus)": TXT_DIR / "models" / "text_logreg_scratch.joblib",
 }
 
@@ -761,13 +761,6 @@ def render_images():
 
 # Synthetic examples, not copied from the training or test dataset.
 EXAMPLE_NOTES = {
-    "Cardiology": (
-        "CARDIOLOGY CONSULTATION: The patient has a history of coronary artery disease and hypertension. "
-        "He reports exertional chest discomfort and shortness of breath. Electrocardiography shows ST-segment "
-        "depression. Echocardiography demonstrates reduced left ventricular systolic function with an ejection "
-        "fraction of 35%. Coronary angiography reveals stenosis of the left anterior descending artery. "
-        "Cardiac catheterization findings were reviewed."
-    ),
     "Radiology": (
         "MRI BRAIN WITHOUT CONTRAST: Axial T1, T2 and FLAIR sequences were obtained. "
         "The ventricles and sulci are normal in size and configuration. There is no evidence of acute "
