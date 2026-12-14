@@ -3,7 +3,7 @@ part_a_numerical/data/
 part_b_images/data/datasets/
 part_b_images/data/balanced_dataset/
 part_b_images/data/processed_cache/
-part_c_text/data/
+
 
 # Trained models (regenerate by running the notebooks)
 part_a_numerical/models/*.joblib
